@@ -1,0 +1,485 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "A/B Test Bucket Distribution",
+      "type": "piechart",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": ["value", "percent"]
+        },
+        "pieType": "pie"
+      },
+      "targets": [
+        {
+          "expr": "count by (bucket) (ab_bucket)",
+          "legendFormat": "Bucket {{bucket}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Memory Source Distribution",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (source) (memory_source)",
+          "legendFormat": "{{source}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Finding Resolution Rate by Source",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(finding_resolution_rate{source=\"legacy_atoms\"}[5m])",
+          "legendFormat": "Legacy Atoms",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(finding_resolution_rate{source=\"hybrid_retrieval\"}[5m])",
+          "legendFormat": "Hybrid Retrieval",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Finding Dismiss Rate by Source",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(finding_dismiss_rate{source=\"legacy_atoms\"}[5m])",
+          "legendFormat": "Legacy Atoms",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(finding_dismiss_rate{source=\"hybrid_retrieval\"}[5m])",
+          "legendFormat": "Hybrid Retrieval",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Prompt Token Usage by Source",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(memory_context_tokens_bucket{source=\"legacy_atoms\"}[5m]))",
+          "legendFormat": "Legacy Atoms (p50)",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(memory_context_tokens_bucket{source=\"legacy_atoms\"}[5m]))",
+          "legendFormat": "Legacy Atoms (p95)",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.50, rate(memory_context_tokens_bucket{source=\"hybrid_retrieval\"}[5m]))",
+          "legendFormat": "Hybrid Retrieval (p50)",
+          "refId": "C"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(memory_context_tokens_bucket{source=\"hybrid_retrieval\"}[5m]))",
+          "legendFormat": "Hybrid Retrieval (p95)",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Retrieval Latency by Source",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(retrieval_latency_ms_bucket{source=\"legacy_atoms\"}[5m]))",
+          "legendFormat": "Legacy Atoms (p50)",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(retrieval_latency_ms_bucket{source=\"legacy_atoms\"}[5m]))",
+          "legendFormat": "Legacy Atoms (p95)",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.50, rate(retrieval_latency_ms_bucket{source=\"hybrid_retrieval\"}[5m]))",
+          "legendFormat": "Hybrid Retrieval (p50)",
+          "refId": "C"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(retrieval_latency_ms_bucket{source=\"hybrid_retrieval\"}[5m]))",
+          "legendFormat": "Hybrid Retrieval (p95)",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Retrieval Latency P95 (Success Criteria: <500ms)",
+      "type": "gauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "options": {
+        "min": 0,
+        "max": 1000,
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true,
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 300 },
+            { "color": "red", "value": 500 }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(retrieval_latency_ms_bucket{source=\"hybrid_retrieval\"}[5m]))",
+          "legendFormat": "Hybrid P95",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Findings Retrieved per Review",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(findings_retrieved_total{source=\"legacy_atoms\"}[5m])",
+          "legendFormat": "Legacy Atoms",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(findings_retrieved_total{source=\"hybrid_retrieval\"}[5m])",
+          "legendFormat": "Hybrid Retrieval",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Duplicate Collapse Rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(retrieval_dedupe_ratio_bucket[5m]))",
+          "legendFormat": "Dedupe Ratio (p50)",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(retrieval_dedupe_ratio_bucket[5m]))",
+          "legendFormat": "Dedupe Ratio (p95)",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Summary Generation Rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(summary_generation_total[5m])",
+          "legendFormat": "Summaries per minute",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Review Completion Time",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(review_duration_ms_bucket{memory_source=\"legacy_atoms\"}[5m]))",
+          "legendFormat": "Legacy (p50)",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(review_duration_ms_bucket{memory_source=\"legacy_atoms\"}[5m]))",
+          "legendFormat": "Legacy (p95)",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.50, rate(review_duration_ms_bucket{memory_source=\"hybrid_retrieval\"}[5m]))",
+          "legendFormat": "Hybrid (p50)",
+          "refId": "C"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(review_duration_ms_bucket{memory_source=\"hybrid_retrieval\"}[5m]))",
+          "legendFormat": "Hybrid (p95)",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "A/B Test Success Metrics Summary",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 48 },
+      "options": {
+        "showHeader": true,
+        "columns": [
+          { "displayName": "Metric", "field": "metric" },
+          { "displayName": "Legacy Atoms", "field": "legacy" },
+          { "displayName": "Hybrid Retrieval", "field": "hybrid" },
+          { "displayName": "Delta", "field": "delta" }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "avg(rate(finding_resolution_rate{source=\"legacy_atoms\"}[1h]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "Resolution Rate (Legacy)",
+          "refId": "A"
+        },
+        {
+          "expr": "avg(rate(finding_resolution_rate{source=\"hybrid_retrieval\"}[1h]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "Resolution Rate (Hybrid)",
+          "refId": "B"
+        },
+        {
+          "expr": "avg(rate(finding_dismiss_rate{source=\"legacy_atoms\"}[1h]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "Dismiss Rate (Legacy)",
+          "refId": "C"
+        },
+        {
+          "expr": "avg(rate(finding_dismiss_rate{source=\"hybrid_retrieval\"}[1h]))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "Dismiss Rate (Hybrid)",
+          "refId": "D"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": ["mean"]
+          }
+        }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["ai-review", "ab-test", "hybrid-memory"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "All", "value": "$__all" },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values(repo)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Repository",
+        "multi": true,
+        "name": "repo",
+        "options": [],
+        "query": {
+          "query": "label_values(repo)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Hybrid Memory A/B Test Dashboard",
+  "uid": "hybrid-memory-ab-test",
+  "version": 1,
+  "weekStart": ""
+}

@@ -1,0 +1,97 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - UV_THREADPOOL_SIZE=16
+      - NODE_ENV=${NODE_ENV:-development}
+      - PORT=${PORT:-3000}
+      - HOST=${HOST:-0.0.0.0}
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ai_review
+      - REDIS_URL=redis://redis:6379
+      - OLLAMA_URL=http://ollama:11434
+      - BITBUCKET_WEBHOOK_SECRET=${BITBUCKET_WEBHOOK_SECRET}
+      - BITBUCKET_ACCESS_TOKEN=${BITBUCKET_ACCESS_TOKEN:-dev-token}
+      - MEMORY_CONTEXT_TOKEN_CAP=${MEMORY_CONTEXT_TOKEN_CAP:-4000}
+      - CURRENT_EMBEDDING_MODEL=${CURRENT_EMBEDDING_MODEL:-nomic-embed-text:v1.5}
+      - BIAS_THRESHOLDS=${BIAS_THRESHOLDS:-{"bug":0.25,"security":0.2,"style":0.4,"perf":0.3}}
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_review
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_review"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  bull-board:
+    image: venatum/bull-board:latest
+    profiles:
+      - dev
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - BULL_BOARD_PORT=3001
+      - BASIC_AUTH_USER=${BULL_BOARD_USER:-admin}
+      - BASIC_AUTH_PASSWORD=${BULL_BOARD_PASSWORD:-admin}
+    ports:
+      - "3001:3001"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dozzle:
+    image: amir20/dozzle:latest
+    profiles:
+      - dev
+      - observability
+    environment:
+      - DOZZLE_BASE=/logs
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

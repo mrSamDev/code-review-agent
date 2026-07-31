@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25
+          cache: pnpm
+      - run: docker compose -f docker-compose.test.yml up --wait --detach
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Complexity audit (new issues only)
+        if: github.event_name == 'pull_request'
+        run: npx fallow audit --gate new-only
+
+      - name: Complexity audit (full report)
+        if: github.event_name == 'push'
+        run: npx fallow audit --format json || true
+
+      - run: pnpm test
+        env:
+          BITBUCKET_WEBHOOK_SECRET: test-secret
+          BITBUCKET_ACCESS_TOKEN: test-token
+      - run: docker compose -f docker-compose.test.yml down -v
+        if: always()

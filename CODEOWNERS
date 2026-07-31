@@ -1,0 +1,49 @@
+# CODEOWNERS
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# These owners will be the default owners for everything in the repo.
+# Unless a later match, they will be requested for review on pull requests.
+*       @kavalx/maintainers
+
+# Review pipeline — core AI review logic
+/src/review/           @kavalx/review
+/src/memory/           @kavalx/memory
+
+# Webhook handling and routing
+/src/webhooks/         @kavalx/webhooks
+
+# Job queue and workers
+/src/queue/            @kavalx/infrastructure
+
+# Database, migrations, ORM
+/src/db/               @kavalx/infrastructure
+/drizzle/              @kavalx/infrastructure
+
+# Observability and metrics
+/src/observability/    @kavalx/infrastructure
+
+# CLI tools
+/src/cli/              @kavalx/tools
+
+# Auth and security
+/src/auth/             @kavalx/security
+
+# Bitbucket integration
+/src/bitbucket/        @kavalx/integrations
+
+# Configuration
+/src/config.ts         @kavalx/infrastructure
+
+# Tests
+/tests/                @kavalx/maintainers
+
+# Documentation
+/README.md             @kavalx/maintainers
+/CONTRIBUTING.md       @kavalx/maintainers
+/CHANGELOG.md          @kavalx/maintainers
+/SECURITY.md           @kavalx/security
+
+# Infrastructure
+/Dockerfile            @kavalx/infrastructure
+/docker-compose.yml    @kavalx/infrastructure
+/ecosystem.config.cjs  @kavalx/infrastructure
